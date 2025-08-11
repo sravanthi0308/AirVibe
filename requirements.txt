@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+pandas
+requests
+sqlalchemy
+asyncpg
+psycopg2-binary
+paho-mqtt
+python-dotenv
+celery
+redis
+alembic
+geojson

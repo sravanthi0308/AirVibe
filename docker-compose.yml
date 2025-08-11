@@ -1,0 +1,43 @@
+version: '3.8'
+services:
+  db:
+    image: postgis/postgis:14-3.3
+    environment:
+      POSTGRES_DB: air_quality
+      POSTGRES_USER: airuser
+      POSTGRES_PASSWORD: airpass
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+  api:
+    build: ./api
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+    volumes:
+      - ./api:/app
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+      - redis
+  dashboard:
+    build: ./dashboard
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./dashboard:/app
+    depends_on:
+      - api
+  iot_sim:
+    build: ./iot_sim
+    command: python simulate.py
+    volumes:
+      - ./iot_sim:/app
+    depends_on:
+      - api
+volumes:
+  db_data:
